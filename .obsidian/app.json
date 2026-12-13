@@ -2,5 +2,6 @@
   "showUnsupportedFiles": true,
   "showLineNumber": false,
   "readableLineLength": true,
-  "showInlineTitle": true
+  "showInlineTitle": true,
+  "promptDelete": false
 }
