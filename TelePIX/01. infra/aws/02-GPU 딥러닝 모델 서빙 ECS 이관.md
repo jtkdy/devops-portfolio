@@ -1,7 +1,7 @@
 ---
 title: 온프렘 GPU 딥러닝 서빙을 ECS로 이관하며 Grafana 검증까지 붙이기
 date: 2026-06-09
-updated: 2026-06-30
+updated: 2026-12-05
 tags: [ecs, gpu, deeplearning, aws, monitoring, troubleshooting]
 status: done
 ---
@@ -42,9 +42,13 @@ status: done
 - T4 16GB 단일 인스턴스(g4dn.xlarge)에 3개 서비스를 같이 올려도 여유가 있다고 판단
 - 다만 동시 요청이 몰리면 OOM 리스크가 있어서, 이 지점을 사람이 매번 확인하는 대신 Grafana VRAM 알람으로 상시 모니터링하기로 결정 — 이게 이번 이관에서 "그냥 옮기기"와 가장 다른 지점
 
-가중치 파일은 컨테이너 이미지에 포함하지 않고 S3로 분리
-이미지에 포함하면 객체 탐지 기준 30GB가 넘어가서 ECR push/pull 비용과 시간이 과도해지고, 가중치를 업데이트할 때마다 이미지를 재빌드해야 하는 것도 비효율적
-S3로 분리하면 가중치 버전 관리도 이미지와 독립적으로 가능
+가중치는 온프렘에서도 이미지 밖에 있었음, 이관 후에도 이미지 밖 구조 유지
+- object-detection: Dockerfile에 COPY 없음, `INFERENCE_CHECKPOINT`로 경로만 지정, docker-compose bind-mount로 주입
+- change-detection: SAM ViT-H 체크포인트(약 2.4GB) 첫 기동 때 자동 다운로드, `./weights/`를 `/root/.cache/torch/`에 bind-mount
+- mangrove: `logs/` 아래 가중치를 bind-mount로 주입
+
+바꾼 건 주입 방식: 서비스마다 다른 bind-mount, 자동 다운로드 → S3 원본 + GPU 노드 `/models` + 컨테이너 readOnly 마운트로 통일
+이미지가 큰 원인은 가중치가 아니라 베이스 이미지(25.1GB, CUDA 확장 등 의존성 포함)
 
 ## 구현
 
@@ -52,12 +56,13 @@ S3로 분리하면 가중치 버전 관리도 이미지와 독립적으로 가�
 
 7단계로 나눠 진행
 
-1. **사전 준비** — 온프렘 서버(GPU 추론 서버, 이미지 처리 서버)에 흩어져 있던 가중치 파일(~3.4GB)을 AI팀 리소스 버킷으로 업로드, AI팀 의존 항목(베이스 이미지, 레포명, `/health` 엔드포인트, 환경변수 키 목록)을 블로커로 별도 추적
+1. **사전 준비** — 온프렘 서버(GPU 추론 서버, 이미지 처리 서버)에 흩어져 있던 가중치 파일(~3.4GB)을 AI팀 리소스 버킷으로 업로드 (객체 탐지 `epoch_36.pth` 약 751MB, 변화 탐지 `sam_vit_h_4b8939.pth` 약 2.56GB, 맹그로브 `best.pt` 약 95MB), AI팀 의존 항목(베이스 이미지, 레포명, `/health` 엔드포인트, 환경변수 키 목록)을 블로커로 별도 추적
 2. **ECR 레포 생성** — 서비스별 레포 4개(베이스 이미지 포함)를 Terraform으로 작성
 3. **이미지 빌드 & ECR Push**
    - 계획 — Dockerfile에 `entrypoint.sh` 추가, 컨테이너 기동 시 S3에서 가중치 자동 다운로드
    - 변경 — GPU 노드에 인스턴스 스토어(NVMe)를 마운트해 가중치를 미리 내려받고, 컨테이너엔 볼륨으로 읽기 전용 마운트
-   - 이유 — 기동마다 수 GB씩 받는 것보다 노드에 상주시켜 여러 서비스가 공유하는 쪽이 기동 시간·네트워크 비용 모두에서 유리
+   - 이유 — change-detection 가중치 2.4GB라 재시작마다 받으면 기동 지연, 단일 인스턴스 구성이라 노드 교체 빈도 낮음, 노드에 상주시켜 여러 서비스가 공유하는 쪽이 기동 시간·네트워크 비용 모두에서 유리
+   - 위치: 루트 볼륨은 100GB 중 79GB 사용(여유 22GB)이라 제외, 인스턴스 스토어 `/models`는 115GB 중 109GB 여유
 4. **Terraform ECS 인프라 작성**
    - Task Definition/Service/IAM Role/CloudWatch 로그 그룹을 서비스 3개분 작성
    - `sharedMemorySize` — 기존 서비스가 Integer 최대값 오류로 방치돼 있던 걸 보고 8192(8GB)로 명확히 고정

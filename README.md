@@ -1,39 +1,73 @@
-# 정상윤 인프라 / DevOps 포트폴리오
+# 정상윤 | 인프라, DevOps 엔지니어
 
-인프라 운영 및 DevOps 경력을 회사별 · 주제별로 정리한 기술 기록 모음. Obsidian vault로 작성 및 관리.
+IBM Power 물리 서버부터 AWS EKS, ECS까지 운영하며 남긴 작업 기록
+문서마다 배경, 접근(버린 방법 포함), 구현, 결과, 회고 순서로 정리
 
-## 경력 타임라인
+요약본: [포트폴리오 PDF (8장)](<포트폴리오_정상윤.pdf>), 제주항공 EKS 운영, RDS Proxy, CDN 이관, TelePIX Terraform, 모니터링, 개발자 포탈
 
-| 기간 | 소속 | 주요 업무 | 상세 |
+## 경력
+
+| 기간 | 소속 | 한 줄 요약 | 문서 |
 |---|---|---|---|
-| 2016.06 ~ 2021.07 | IBM KTS | 금융/공공 등 고객사 대상 엔터프라이즈 인프라 기술지원 — IDC 이전, 신규 서버 구축, 매월 30건 이상 하드웨어/OS 장애 대응 | [IBM KTS 폴더](<IBM KTS/00-index.md>) |
-| 2021.07 ~ 2025.06 | AK아이에스 (제주항공 상주) | 하이브리드 인프라(vSphere/Nutanix 온프레미스 + AWS) 운영 — EKS 전환, 미들웨어 전환, 비용 최적화, 대규모 트래픽 대응 | [제주항공 폴더](<제주항공/00-index.md>) |
-| 2026.02 ~ 2026.09 | TelePIX | 인프라/보안/개발자 포탈 구축 및 운영 | [TelePIX 폴더](<TelePIX/00-index.md>) |
+| 2026.02 - 2026.09 | TelePIX | AWS, 온프렘 인프라 운영, Terraform 관리, 보안 모니터링, 사내 개발자 포탈 구축 | [TelePIX](<TelePIX/00-index.md>) |
+| 2021.07 - 2025.06 | AK아이에스 (제주항공 상주) | 하이브리드 인프라(vSphere, Nutanix + AWS) 운영, EKS, 미들웨어 전환, 비용 절감, 이벤트 트래픽 대응 | [제주항공](<제주항공/00-index.md>) |
+| 2016.06 - 2021.07 | IBM KTS | 금융, 공공 고객사 IBM Power 서버 기술지원, IDC 이전, 신규 서버 구축 | [IBM KTS](<IBM KTS/00-index.md>) |
 
-## 폴더 구성
+## 먼저 보면 좋은 문서
 
-- **`IBM KTS/`** — 고객사별 프로젝트 기록 (IDC 이전, 신규 서버 구축 등 5건)
-- **`제주항공/`** — 시간순 프로젝트 기록 16건 (EKS 전환, 통합로그 ELK 구축, CI/CD 파이프라인 운영, 미들웨어 전환, CDN 이관, 비용 최적화, 접근제어 체계 정비, ISMS 인증심사 대응, 운송통합·합산관리·E-HR 시스템 구축, 장애 대응 등)
-- **`TelePIX/`** — 기술 도메인별 구조
-  - `01. infra` — Terraform 인프라 관리, AWS/온프렘 작업
-  - `02. security` — OS 보안취약점 조치, 네트워크 IDS, IAM Roles Anywhere, Wazuh, Prowler
-  - `03. incidents` — 장애/인시던트 대응 기록
-  - `04. 개발자 포탈` — 사내 개발자 포탈 구축 시리즈
-  - `05. monitoring` — Grafana 기반 모니터링 스택 구축 시리즈
-  - `00. projects` — 여러 도메인에 걸친 작업을 프로젝트 단위로 시간순 재정리한 목차 (실제 문서는 위 도메인 폴더에 그대로 두고 링크만 모음)
+수치로 결과가 남은 작업 위주로 골랐음
 
-## 이 저장소 보는 법
+### 제주항공
 
-이 문서들은 원래 Obsidian vault로 관리됩니다. Obsidian으로 열면 문서 내부의 `[[문서명]]` 링크를 클릭해 자유롭게 탐색할 수 있습니다.
+| 문서 | 무엇을 했나 | 결과 |
+|---|---|---|
+| [EKS 관리형 노드그룹 최적화](<제주항공/03-EKS 관리형 노드그룹 최적화.md>) | 노드그룹 재설계, EKS 1.32 Blue/Green 신규 클러스터 전환 | 노드그룹 19개 → 5개, 유휴 리소스 60%대 → 10%대, 팀 전체 월평균 약 2,500만원 절감 |
+| [CDN 서비스 이관 (Akamai to CloudFront)](<제주항공/04-CDN 서비스 이관 (Akamai to CloudFront).md>) | 정적 콘텐츠 도메인을 가중치 라우팅으로 단계 전환 | 월 운영 비용 약 15% 절감, 무중단 전환, Cache Hit Ratio 약 89% 유지 |
+| [대량 트래픽 DB 커넥션 고갈 대응](<제주항공/06-대량 트래픽 DB 커넥션 고갈 대응.md>) | 이벤트 트래픽 폭증 시 DB 커넥션 고갈, RDS Proxy 적용 | 이후 대용량 트래픽 이벤트에서 중단 미발생 |
+| [찜 이벤트 대응](<제주항공/09-찜이벤트 대응.md>) | 7개 업무 영역 지연, Error 트랜잭션을 APM으로 추적 | 공통 원인을 외부 API 응답 지연으로 특정 |
+| [미들웨어 플랫폼 전환 (JEUS to LENA)](<제주항공/02-미들웨어 플랫폼 전환 (JEUS to LENA).md>) | 지원 종료(EOS) WAS 교체, 팀 단위 전환 | 17개월간 30개 이상 시스템 전환 완료 |
+| [통합로그 ELK 플랫폼 구축](<제주항공/15-통합로그 ELK 플랫폼 구축.md>) | Elasticsearch Hot-Warm-Cold 구성, EKS 로그 수집 | 항공 예약 시스템 로그 일 300-400GB 단일 화면 조회 |
 
-**GitHub 웹에서 볼 때는 `[[문서명]]` 형식의 내부 링크가 렌더링되지 않습니다** (Obsidian 전용 문법이라 GitHub Markdown이 지원하지 않음). 이 경우 위 표의 링크나 각 폴더의 `00-index.md`를 직접 열어 탐색하는 것을 권장합니다.
+### TelePIX
 
-## 하이라이트 프로젝트
+| 문서 | 무엇을 했나 | 결과 |
+|---|---|---|
+| [IAM 액세스키 탈취 사고 대응과 CSPM 도입](<TelePIX/00. projects/IAM 액세스키 탈취 사고 대응과 CSPM 도입.md>) | GuardDuty 탐지 사고 대응 후 Prowler Self-Hosted 구축 | 최초 스캔에서 Critical 33건 포함 FAIL 1,838건 확인, 매일 계정 전체 스캔 |
+| [홈페이지 임시서버 크립토재킹 사고](<TelePIX/03. incidents/홈페이지 임시서버 크립토재킹 사고.md>) | OOM kill, DNS 쿼리, 프로세스 로그를 시간순으로 재구성 | 4회 다운(최대 49초) 원인을 크립토재킹 자원 고갈로 규명 |
+| [사내 개발자 포탈 구축](<TelePIX/04. 개발자 포탈/01-사내 개발자 포탈 구축.md>) | 배포 승인, 서버 접근, 보안 점검, 서비스 상태, 장애 이력을 한 화면으로 통합 | 도메인 5개 통합, 역할 4개 분리, 운영 중 사고 3종(스키마 장애, 시크릿 노출, SSO 연동) 원인 정리 |
+| [GPU 딥러닝 서빙 마이그레이션](<TelePIX/00. projects/GPU 딥러닝 서빙 마이그레이션.md>) | 온프렘 GPU 추론 서비스를 ECS로 이관 | 3개 서비스 ECS 운영 전환, 전환 확인 전까지 온프렘 병행 유지 |
+| [핵심 서비스 Alert 설계](<TelePIX/05. monitoring/05-핵심 서비스 CloudWatch-Grafana Alert 설계.md>) | ECS, ALB, RDS, Redis 대시보드와 Alert Rule 구성 | Alert Rule 약 26개 운영, Slack 알림 |
+| [KISA OS 보안취약점 조치](<TelePIX/02. security/OS 보안조치/00-KISA OS 보안취약점 조치 개요.md>) | 점검, 조치, 검증 3단계 스크립트 작성 | OS 3종(Ubuntu, AL2023, Rocky 9)에 U-01~U-67 전 항목 적용 |
 
-- [EKS 관리형 노드그룹 최적화](<제주항공/03-EKS 관리형 노드그룹 최적화.md>) — 노드그룹 19개 → 5개 통합, 월평균 약 2,500만원 운영 비용 절감
-- [홈페이지 임시서버 크립토재킹 사고](<TelePIX/03. incidents/홈페이지 임시서버 크립토재킹 사고.md>) — 로그 재구성으로 침투 경로 추적, 원인 분석 및 재발 방지 체계 수립
-- [IAM 액세스키 탈취 사고 대응과 CSPM 도입](<TelePIX/00. projects/IAM 액세스키 탈취 사고 대응과 CSPM 도입.md>) — 인시던트 대응 후 CSPM 도입까지 이어진 개선 프로젝트
+## 다룬 기술
 
-## 포트폴리오 슬라이드
+| 영역 | 기술 |
+|---|---|
+| 클라우드, 컨테이너 | AWS(EKS, ECS, EC2, RDS, CloudFront, ALB, IAM), Kubernetes, Docker |
+| IaC, CI/CD | Terraform, Jenkins, GitLab, Bitbucket Pipelines, Nexus |
+| 모니터링, 로그 | Grafana, CloudWatch, Loki, ELK, Sentry, LENA/TunA APM |
+| 보안 | Prowler, Wazuh, Suricata, GuardDuty, IAM Roles Anywhere, ISMS 인증심사 대응 |
+| 온프레미스 | vSphere, Nutanix AHV, IBM Power(AIX, VIOS, HACMP), NetWorker, MikroTik |
 
-`포트폴리오_정상윤_2026_v2.pptx` — 별도 요약형 슬라이드 자료. 프로젝트별 상세 기록은 이 저장소의 각 문서를 참고.
+## 전체 문서
+
+| 폴더 | 구성 | 건수 |
+|---|---|---|
+| [`제주항공/`](<제주항공/00-index.md>) | 시간순 번호 문서 | 16건 |
+| [`TelePIX/`](<TelePIX/00-index.md>) | 기술 도메인별 폴더 | 49건 |
+| [`IBM KTS/`](<IBM KTS/00-index.md>) | 고객사별 프로젝트 | 5건 |
+
+TelePIX 도메인별 구성
+
+- [`01. infra`](<TelePIX/01. infra/00-index.md>): Terraform 모노레포 관리, 비용 태깅, AWS, 온프렘, 네트워크 작업 (16건)
+- [`02. security`](<TelePIX/02. security/00-index.md>): OS 보안취약점 조치, 네트워크 IDS, IAM Roles Anywhere, Wazuh, Prowler (14건)
+- [`03. incidents`](<TelePIX/03. incidents/00-index.md>): 장애, 보안사고 대응 기록 (4건)
+- [`04. 개발자 포탈`](<TelePIX/04. 개발자 포탈/00-index.md>): 사내 개발자 포탈 구축 시리즈 (7건)
+- [`05. monitoring`](<TelePIX/05. monitoring/00-index.md>): Grafana 기반 모니터링, 비용, Alert 구축 시리즈 (8건)
+- [`00. projects`](<TelePIX/00. projects/00-index.md>): 여러 도메인에 걸친 작업을 프로젝트 단위로 묶은 목차, 링크만 모음 (3건)
+
+## 읽는 법
+
+Obsidian vault로 작성한 저장소
+GitHub 웹에서는 문서 안의 `[[문서명]]` 링크가 동작하지 않음 → 이 README 표나 각 폴더의 `00-index.md`에서 문서를 직접 열면 됨
+회사명은 그대로 쓰고, IP, 계정 ID, 리소스명 같은 내부 정보는 마스킹하거나 용도명으로 바꿔 적었음
